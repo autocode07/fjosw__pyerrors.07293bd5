@@ -154,10 +154,6 @@ class Obs:
         return self._dvalue
 
     @property
-    def e_names(self):
-        return sorted(set([o.split('|')[0] for o in self.names]))
-
-    @property
     def cov_names(self):
         return sorted(set([o for o in self.covobs.keys()]))
 
@@ -529,60 +525,6 @@ class Obs:
             if save:
                 fig.savefig(save + "_" + str(e))
 
-    def plot_rep_dist(self):
-        """Plot replica distribution for each ensemble with more than one replicum."""
-        if not hasattr(self, 'e_dvalue'):
-            raise Exception('Run the gamma method first.')
-        for e, e_name in enumerate(self.mc_names):
-            if len(self.e_content[e_name]) == 1:
-                print('No replica distribution for a single replicum (', e_name, ')')
-                continue
-            r_length = []
-            sub_r_mean = 0
-            for r, r_name in enumerate(self.e_content[e_name]):
-                r_length.append(len(self.deltas[r_name]))
-                sub_r_mean += self.shape[r_name] * self.r_values[r_name]
-            e_N = np.sum(r_length)
-            sub_r_mean /= e_N
-            arr = np.zeros(len(self.e_content[e_name]))
-            for r, r_name in enumerate(self.e_content[e_name]):
-                arr[r] = (self.r_values[r_name] - sub_r_mean) / (self.e_dvalue[e_name] * np.sqrt(e_N / self.shape[r_name] - 1))
-            plt.hist(arr, rwidth=0.8, bins=len(self.e_content[e_name]))
-            plt.title('Replica distribution' + e_name + ' (mean=0, var=1)')
-            plt.draw()
-
-    def plot_history(self, expand=True):
-        """Plot derived Monte Carlo history for each ensemble
-
-        Parameters
-        ----------
-        expand : bool
-            show expanded history for irregular Monte Carlo chains (default: True).
-        """
-        for e, e_name in enumerate(self.mc_names):
-            plt.figure()
-            r_length = []
-            tmp = []
-            tmp_expanded = []
-            for r, r_name in enumerate(self.e_content[e_name]):
-                tmp.append(self.deltas[r_name] + self.r_values[r_name])
-                if expand:
-                    tmp_expanded.append(_expand_deltas(self.deltas[r_name], list(self.idl[r_name]), self.shape[r_name]) + self.r_values[r_name])
-                    r_length.append(len(tmp_expanded[-1]))
-                else:
-                    r_length.append(len(tmp[-1]))
-            e_N = np.sum(r_length)
-            x = np.arange(e_N)
-            y_test = np.concatenate(tmp, axis=0)
-            if expand:
-                y = np.concatenate(tmp_expanded, axis=0)
-            else:
-                y = y_test
-            plt.errorbar(x, y, fmt='.', markersize=3)
-            plt.xlim(-0.5, e_N - 0.5)
-            plt.title(e_name + f'\nskew: {skew(y_test):.3f} (p={skewtest(y_test).pvalue:.3f}), kurtosis: {kurtosis(y_test):.3f} (p={kurtosistest(y_test).pvalue:.3f})')
-            plt.draw()
-
     def plot_piechart(self):
         """Plot piechart which shows the fractional contribution of each
         ensemble to the error and returns a dictionary containing the fractions."""
@@ -676,17 +618,11 @@ class Obs:
     def __le__(self, other):
         return self.value <= other
 
-    def __gt__(self, other):
-        return self.value > other
-
     def __ge__(self, other):
         return self.value >= other
 
     def __eq__(self, other):
         return (self - other).is_zero()
-
-    def __ne__(self, other):
-        return not (self - other).is_zero()
 
     # Overload math operations
     def __add__(self, y):
@@ -715,9 +651,6 @@ class Obs:
                 return NotImplemented
             else:
                 return derived_observable(lambda x, **kwargs: x[0] * y, [self], man_grad=[y])
-
-    def __rmul__(self, y):
-        return self * y
 
     def __sub__(self, y):
         if isinstance(y, Obs):
@@ -814,9 +747,6 @@ class Obs:
 
     def arcsinh(self):
         return derived_observable(lambda x: anp.arcsinh(x[0]), [self])
-
-    def arccosh(self):
-        return derived_observable(lambda x: anp.arccosh(x[0]), [self])
 
     def arctanh(self):
         return derived_observable(lambda x: anp.arctanh(x[0]), [self])
