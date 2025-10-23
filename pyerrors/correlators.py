@@ -809,6 +809,8 @@ class Corr:
             return Corr(newcontent, prange=self.prange)
 
         elif isinstance(y, int) or isinstance(y, float):
+            raise TypeError('Corr / wrong type')
+        else:
             if y == 0:
                 raise Exception('Division by zero will return undefined correlator')
             newcontent = []
@@ -818,8 +820,6 @@ class Corr:
                 else:
                     newcontent.append(self.content[t] / y)
             return Corr(newcontent, prange=self.prange)
-        else:
-            raise TypeError('Corr / wrong type')
 
     def __neg__(self):
         newcontent = [None if (item is None) else -1. * item for item in self.content]
