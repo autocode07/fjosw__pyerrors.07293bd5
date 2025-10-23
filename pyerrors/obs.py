@@ -810,7 +810,8 @@ class Obs:
         return derived_observable(lambda x, **kwargs: np.cosh(x[0]), [self], man_grad=[np.sinh(self.value)])
 
     def tanh(self):
-        return derived_observable(lambda x, **kwargs: np.tanh(x[0]), [self], man_grad=[1 / np.cosh(self.value) ** 2])
+        """TODO: Implement this function"""
+        pass
 
     def arcsinh(self):
         return derived_observable(lambda x: anp.arcsinh(x[0]), [self])
