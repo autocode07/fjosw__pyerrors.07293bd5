@@ -801,11 +801,6 @@ class Corr:
                     raise Exception('Division by zero will return undefined correlator')
 
             newcontent = []
-            for t in range(self.T):
-                if (self.content[t] is None):
-                    newcontent.append(None)
-                else:
-                    newcontent.append(self.content[t] / y)
             return Corr(newcontent, prange=self.prange)
 
         elif isinstance(y, int) or isinstance(y, float):
